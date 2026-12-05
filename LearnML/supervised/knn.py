@@ -1,3 +1,4 @@
+from collections import Counter
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
@@ -69,7 +70,8 @@ class KNN:
   return most_common_label
 
 
- def show_training_plot(self):   
+
+def show_training_plot(self):   
  #graphical representation of the model pipeline
     
     # ── Graphical representation of the model training ──────────────
@@ -129,7 +131,7 @@ class KNN:
         },
     ]
 
-    card_w, card_h = 0.54, 0.095
+    card_w, card_h = 0.60, 0.095
 
     for step in steps:
         cy = step["y"]
@@ -176,11 +178,10 @@ class KNN:
     # ── Per-query-point loop arc (Step 5 → Step 2) ───────────────────
     # predict() calls predict_one(x) for every x in X
     # so steps 2 → 3 → 4 → 5 repeat for each new query point
-    right_x = 0.5 + card_w / 2 + 0.012
     verts = [
-        (right_x, steps[4]["y"]),   # start: right edge of step 5
-        (0.84, steps[2]["y"]),      # bezier control point
-        (right_x, steps[1]["y"]),   # end: right edge of step 2
+        (0.81, steps[4]["y"]),   # start: right edge of step 5
+        (0.96, steps[2]["y"]),   # bezier control point
+        (0.81, steps[1]["y"]),   # end: right edge of step 2
     ]
     codes = [Path.MOVETO, Path.CURVE3, Path.CURVE3]
     ax.add_patch(mpatches.PathPatch(
@@ -188,15 +189,15 @@ class KNN:
         edgecolor="#F59E0B", linewidth=2,
         linestyle=(0, (5, 4)), zorder=3))
 
-    ax.annotate("", xy=(right_x + 0.002, steps[1]["y"]),
-        xytext=(right_x + 0.02, steps[1]["y"] + 0.03),
+    ax.annotate("", xy=(0.812, steps[1]["y"]),
+        xytext=(0.83, steps[1]["y"] + 0.03),
         arrowprops=dict(arrowstyle="-|>", color="#F59E0B",
                         lw=1.5, mutation_scale=14), zorder=4)
 
-    ax.text(0.845, steps[2]["y"] + 0.025, "Per query\npoint",
+    ax.text(0.965, steps[2]["y"] + 0.025, "Per query\npoint",
         ha="left", va="center", fontsize=9.5, fontweight="bold",
         color="#F59E0B", fontfamily="monospace", zorder=5)
-    ax.text(0.845, steps[2]["y"] - 0.025, "repeats for\neach x in X",
+    ax.text(0.965, steps[2]["y"] - 0.025, "repeats for\neach x in X",
         ha="left", va="center", fontsize=8.5,
         color="#64748B", fontfamily="monospace", zorder=5)
 
