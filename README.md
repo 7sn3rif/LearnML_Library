@@ -124,8 +124,6 @@ The long-term goals of LEARNML include:
 - Exploring the mathematical foundations of machine learning.
 - Improving educational explanations and visual representations.
 - Exploring optimization techniques and neural network architectures.
-- Understanding the process of training, evaluating, and deploying models.
-- Exploring model optimization and TinyML concepts for resource-constrained devices.
 
 ---
 

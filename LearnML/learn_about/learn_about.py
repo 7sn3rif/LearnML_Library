@@ -1835,6 +1835,266 @@ def learn_about_DecisionTree():
 
 
 
+def learn_about_RegressionTree():
+
+  # ── Learn About Regression Tree ───────────────────────────────────
+  print("Regression Tree is a supervised machine learning algorithm used for predicting continuous numerical values. It builds a tree-like structure by repeatedly splitting the dataset into smaller groups based on feature values. Each split is selected to minimize the prediction error, typically using Mean Squared Error (MSE). The final predictions are calculated using the mean target value of the samples inside each leaf node.")
+  print("\nKey Concepts:")
+  print("1. Recursive Splitting: The algorithm repeatedly divides the dataset into smaller subsets using feature values and thresholds.")
+  print("2. Mean Squared Error (MSE): Measures the prediction error inside a node. The algorithm selects splits that minimize the weighted MSE of the resulting child nodes.")
+  print("3. Decision Nodes: Internal nodes contain a feature and threshold that determine how samples are divided into left and right branches.")
+  print("4. Leaf Nodes: Terminal nodes store the mean target value of their training samples, which becomes the prediction.")
+  print("5. Tree Depth: Controls how many levels the tree can grow. Deeper trees can capture more complex patterns but may overfit.")
+  print("6. Feature Importance: Measures how much each feature contributes to reducing prediction error across the tree.")
+  print("\nApplications:")
+  print("- House price prediction based on property characteristics.")
+  print("- Sales and revenue forecasting.")
+  print("- Predicting product demand.")
+  print("- Estimating insurance costs.")
+  print("- Predicting energy consumption.")
+
+  # ── Figure Setup ──────────────────────────────────────────────────
+  fig, ax = plt.subplots(figsize=(10, 13))
+  fig.patch.set_facecolor("#0F172A")
+  ax.set_facecolor("#0F172A")
+  ax.set_xlim(0, 1)
+  ax.set_ylim(0, 1)
+  ax.axis("off")
+
+  # ── Header ────────────────────────────────────────────────────────
+  header = mpatches.FancyBboxPatch(
+      (0.12, 0.905), 0.76, 0.065,
+      boxstyle="round,pad=0.01", facecolor="#1E293B",
+      edgecolor="#38BDF8", linewidth=1.5, zorder=2)
+  ax.add_patch(header)
+
+  ax.text(0.5, 0.938, "LEARNML  |  How Regression Tree works",
+      ha="center", va="center", fontsize=13, fontweight="bold",
+      color="#F8FAFC", fontfamily="monospace", zorder=3)
+
+  # ── Hyperparameter badges ─────────────────────────────────────────
+  max_depth = 10
+  min_samples_split = 2
+  min_samples_leaf = 1
+
+  fitted = False
+
+  for i, (label, color) in enumerate([
+      (f"max_depth = {max_depth}", "#38BDF8"),
+      (f"min_samples_split = {min_samples_split}", "#A855F7"),
+      (f"min_samples_leaf = {min_samples_leaf}", "#10B981"),
+  ]):
+      bx = 0.10 + i * 0.295
+      ax.add_patch(mpatches.FancyBboxPatch(
+          (bx, 0.856), 0.265, 0.038,
+          boxstyle="round,pad=0.010", facecolor="#1E293B",
+          edgecolor=color, linewidth=1.2, zorder=2))
+      ax.text(bx + 0.1325, 0.875, label,
+          ha="center", va="center", fontsize=8.5,
+          color=color, fontfamily="monospace", zorder=3)
+
+  # ── Steps ─────────────────────────────────────────────────────────
+  steps = [
+      {
+          "y": 0.770,
+          "icon": "D",
+          "title": "Initialize Root Node",
+          "idea": "Start with the entire training dataset. Calculate its mean target value and prediction error.",
+          "math": "Root = (X, y)   |   Prediction = Mean(y)",
+          "color": "#38BDF8", "edge": "#0284C7",
+      },
+      {
+          "y": 0.618,
+          "icon": "S",
+          "title": "Find Best Split",
+          "idea": "Evaluate different features and thresholds. Select the split that produces the lowest weighted MSE.",
+          "math": "Gain = MSE(parent) - Weighted MSE(children)",
+          "color": "#A855F7", "edge": "#7E22CE",
+      },
+      {
+          "y": 0.466,
+          "icon": "R",
+          "title": "Recursively Split",
+          "idea": "Divide samples into left and right subsets. Repeat the splitting process for each child node.",
+          "math": "Left: X[j] <= threshold | Right: X[j] > threshold",
+          "color": "#EC4899", "edge": "#BE185D",
+      },
+      {
+          "y": 0.314,
+          "icon": "L",
+          "title": "Create Leaf Nodes",
+          "idea": "Stop splitting when a stopping condition is reached. Store the mean target value inside each leaf.",
+          "math": "Leaf Prediction = Mean(y in leaf)",
+          "color": "#F59E0B", "edge": "#B45309",
+      },
+      {
+          "y": 0.162,
+          "icon": "P",
+          "title": "Predict Continuous Values",
+          "idea": "Traverse the tree using each sample's feature values until reaching a leaf node.",
+          "math": "y_pred = Leaf Mean Value",
+          "color": "#FB923C", "edge": "#C2410C",
+      },
+  ]
+
+  card_w = 0.68
+  card_h = 0.112
+  gap = 0.010
+  icon_r = 0.038
+
+  for step in steps:
+      cy = step["y"]
+      x0 = 0.5 - card_w / 2
+      y0 = cy - card_h / 2
+
+      # Shadow
+      ax.add_patch(mpatches.FancyBboxPatch(
+          (x0 + 0.007, y0 - 0.007), card_w, card_h,
+          boxstyle="round,pad=0.014", facecolor="#000000",
+          edgecolor="none", alpha=0.35, zorder=2))
+
+      # Card
+      ax.add_patch(mpatches.FancyBboxPatch(
+          (x0, y0), card_w, card_h,
+          boxstyle="round,pad=0.014", facecolor="#1E293B",
+          edgecolor=step["edge"], linewidth=1.8, zorder=3))
+
+      # Icon circle
+      icon_x = x0 + 0.056
+      ax.add_patch(plt.Circle(
+          (icon_x, cy), icon_r,
+          facecolor=step["edge"], zorder=4))
+
+      ax.text(icon_x, cy, step["icon"],
+          ha="center", va="center", fontsize=9, fontweight="bold",
+          color="#F8FAFC", fontfamily="monospace", zorder=5)
+
+      # Title
+      ax.text(x0 + 0.115, cy + 0.034, step["title"],
+          ha="left", va="center", fontsize=12, fontweight="bold",
+          color=step["color"], fontfamily="sans-serif", zorder=5)
+
+      # Plain English
+      ax.text(x0 + 0.115, cy + 0.006, step["idea"],
+          ha="left", va="center", fontsize=9, color="#CBD5E1",
+          fontfamily="sans-serif", zorder=5)
+
+      # Divider
+      ax.plot(
+          [x0 + 0.115, x0 + card_w - 0.018],
+          [cy - 0.018, cy - 0.018],
+          color="#2D3748", lw=0.8, zorder=4)
+
+      # Math
+      ax.text(x0 + 0.115, cy - 0.036, step["math"],
+          ha="left", va="center", fontsize=8.5,
+          color="#64748B", fontfamily="monospace", zorder=5)
+
+  # ── Vertical arrows ───────────────────────────────────────────────
+  for i in range(len(steps) - 1):
+      y_start = steps[i]["y"] - card_h / 2 - gap
+      y_end = steps[i + 1]["y"] + card_h / 2 + gap
+
+      ax.annotate("", xy=(0.5, y_end), xytext=(0.5, y_start),
+          arrowprops=dict(arrowstyle="-|>", color="#475569",
+                          lw=1.8, mutation_scale=16), zorder=3)
+
+  # ── Root node annotation ───────────────────────────────────────────
+  ax.text(0.13, steps[0]["y"],
+      "X, y\nDATA",
+      ha="center", va="center", fontsize=9,
+      color="#38BDF8", fontfamily="monospace", zorder=5)
+
+  # ── Best split annotation ──────────────────────────────────────────
+  ax.text(0.13, steps[1]["y"],
+      "MSE\n↓\nGAIN",
+      ha="center", va="center", fontsize=9,
+      color="#A855F7", fontfamily="monospace", zorder=5)
+
+  # ── Recursive splitting annotation ────────────────────────────────
+  ax.text(0.13, steps[2]["y"],
+      "LEFT\n↙  ↘\nRIGHT",
+      ha="center", va="center", fontsize=9,
+      color="#EC4899", fontfamily="monospace", zorder=5)
+
+  # ── Leaf nodes annotation ─────────────────────────────────────────
+  ax.text(0.13, steps[3]["y"],
+      "MEAN\nMEAN\nMEAN",
+      ha="center", va="center", fontsize=9,
+      color="#F59E0B", fontfamily="monospace", zorder=5)
+
+  # ── Final predictions annotation ───────────────────────────────────
+  ax.text(0.13, steps[4]["y"],
+      "25.5\n42.0\n78.5",
+      ha="center", va="center", fontsize=9,
+      fontweight="bold", color="#FB923C",
+      fontfamily="monospace", zorder=5)
+
+  # ── Recursive splitting loop arc ───────────────────────────────────
+  arc_x = 0.87
+  s_start = steps[2]["y"]
+  s_end = steps[1]["y"]
+
+  verts = [
+      (arc_x, s_start),
+      (arc_x + 0.08, (s_start + s_end) / 2),
+      (arc_x, s_end)
+  ]
+
+  codes = [Path.MOVETO, Path.CURVE3, Path.CURVE3]
+
+  ax.add_patch(mpatches.PathPatch(
+      Path(verts, codes), facecolor="none",
+      edgecolor="#EC4899", linewidth=2,
+      linestyle=(0, (5, 4)), zorder=3))
+
+  ax.text(arc_x + 0.07, (s_start + s_end) / 2,
+      "Recursive\nsplitting",
+      ha="left", va="center", fontsize=8.5,
+      fontweight="bold", color="#EC4899",
+      fontfamily="sans-serif", zorder=5)
+
+  # ── Final output arrow ─────────────────────────────────────────────
+  ax.annotate("", xy=(0.5, 0.008),
+      xytext=(0.5, steps[4]["y"] - card_h / 2 - 0.01),
+      arrowprops=dict(arrowstyle="-|>", color="#10B981",
+                      lw=1.8, mutation_scale=15), zorder=3)
+
+  ax.text(0.5, -0.015, "FINAL CONTINUOUS PREDICTION",
+      ha="center", va="center", fontsize=9, fontweight="bold",
+      color="#10B981", fontfamily="monospace", zorder=5)
+
+  # ── Convergence note ───────────────────────────────────────────────
+  status = (
+      "Regression Tree is ready for prediction"
+      if fitted else
+      "Train the tree using model.fit(X, y)"
+  )
+
+  color = "#10B981" if fitted else "#F59E0B"
+  edge = "#059669" if fitted else "#B45309"
+  bg = "#052e16" if fitted else "#1c1008"
+
+  ax.add_patch(mpatches.FancyBboxPatch(
+      (0.08, 0.022), 0.84, 0.052,
+      boxstyle="round,pad=0.010", facecolor=bg,
+      edgecolor=edge, linewidth=1.2, zorder=2))
+
+  ax.text(0.5, 0.048, status,
+      ha="center", va="center", fontsize=10,
+      color=color, fontfamily="monospace", zorder=3)
+
+  plt.tight_layout()
+  plt.show()
+
+
+
+
+
+
+
+
+
 
 
 
@@ -5394,3 +5654,542 @@ The graph below illustrates the architecture and training concepts.
 
 
 
+
+
+
+
+
+
+
+
+
+def learn_about_VotingClassifier():
+
+  # ── Learn About Voting Classifier ────────────────────────────────
+  print("Voting Classifier is an ensemble learning algorithm used for classification tasks. It combines the predictions of multiple independent classification models to make a final prediction. Instead of relying on a single classifier, it allows several classifiers to vote, and the class receiving the highest number of votes becomes the final prediction.")
+  print("\nKey Concepts:")
+  print("1. Ensemble Learning: Voting Classifier combines multiple classification algorithms, called estimators or classifiers, to improve prediction reliability.")
+  print("2. Hard Voting: Each classifier predicts a class label. The class receiving the highest number of votes becomes the final prediction.")
+  print("3. Soft Voting: Each classifier provides class probabilities instead of class labels. The probabilities are averaged, and the class with the highest average probability is selected.")
+  print("4. Weighted Voting: Different classifiers can be assigned different weights, allowing some classifiers to have more influence on the final prediction.")
+  print("5. Diversity: Voting works best when classifiers make different types of errors rather than all making the same mistakes.")
+  print("\nApplications:")
+  print("- Medical diagnosis by combining predictions from multiple classification models.")
+  print("- Email spam detection using different classification algorithms.")
+  print("- Customer classification and credit risk prediction.")
+  print("- Image classification by combining different machine learning classifiers.")
+
+  # ── Figure Setup ──────────────────────────────────────────────────
+  fig, ax = plt.subplots(figsize=(10, 13))
+  fig.patch.set_facecolor("#0F172A")
+  ax.set_facecolor("#0F172A")
+  ax.set_xlim(0, 1)
+  ax.set_ylim(0, 1)
+  ax.axis("off")
+
+  # ── Header ────────────────────────────────────────────────────────
+  header = mpatches.FancyBboxPatch(
+      (0.12, 0.905), 0.76, 0.065,
+      boxstyle="round,pad=0.01", facecolor="#1E293B",
+      edgecolor="#38BDF8", linewidth=1.5, zorder=2)
+  ax.add_patch(header)
+
+  ax.text(0.5, 0.938, "LEARNML  |  How Voting Classifier works",
+      ha="center", va="center", fontsize=13, fontweight="bold",
+      color="#F8FAFC", fontfamily="monospace", zorder=3)
+
+  # ── Hyperparameter badges ─────────────────────────────────────────
+  n_classifiers = 3
+  voting = "hard"
+  weights = None
+
+  fitted = False
+
+  for i, (label, color) in enumerate([
+      (f"classifiers = {n_classifiers}", "#38BDF8"),
+      (f"voting = {voting}", "#A855F7"),
+      ("weighted" if weights is not None else "equal weights", "#10B981"),
+  ]):
+      bx = 0.10 + i * 0.295
+      ax.add_patch(mpatches.FancyBboxPatch(
+          (bx, 0.856), 0.265, 0.038,
+          boxstyle="round,pad=0.010", facecolor="#1E293B",
+          edgecolor=color, linewidth=1.2, zorder=2))
+      ax.text(bx + 0.1325, 0.875, label,
+          ha="center", va="center", fontsize=9.5,
+          color=color, fontfamily="monospace", zorder=3)
+
+  # ── Steps ─────────────────────────────────────────────────────────
+  steps = [
+      {
+          "y": 0.770,
+          "icon": "C",
+          "title": "Initialize Classifiers",
+          "idea": "Create multiple independent classifiers. Each classifier has its own learning algorithm.",
+          "math": "Classifiers = [C1, C2, ..., Cn]",
+          "color": "#38BDF8", "edge": "#0284C7",
+      },
+      {
+          "y": 0.618,
+          "icon": "F",
+          "title": "Train Classifiers",
+          "idea": "Train every classifier using the same training dataset. Each model learns its own decision boundaries.",
+          "math": "C1.fit(X,y)   C2.fit(X,y)   ...   Cn.fit(X,y)",
+          "color": "#A855F7", "edge": "#7E22CE",
+      },
+      {
+          "y": 0.466,
+          "icon": "P",
+          "title": "Collect Predictions",
+          "idea": "Every trained classifier predicts the class of each input sample independently.",
+          "math": "Predictions = [C1(X), C2(X), ..., Cn(X)]",
+          "color": "#EC4899", "edge": "#BE185D",
+      },
+      {
+          "y": 0.314,
+          "icon": "V",
+          "title": "Count Votes",
+          "idea": "Count how many times each class is predicted. Optional weights give some classifiers more influence.",
+          "math": "Votes(class) = sum of classifier weights",
+          "color": "#F59E0B", "edge": "#B45309",
+      },
+      {
+          "y": 0.162,
+          "icon": "Y",
+          "title": "Select Final Prediction",
+          "idea": "Select the class with the highest total voting score. This becomes the ensemble prediction.",
+          "math": "y_pred = argmax(Votes(class))",
+          "color": "#FB923C", "edge": "#C2410C",
+      },
+  ]
+
+  card_w = 0.68
+  card_h = 0.112
+  gap = 0.010
+  icon_r = 0.038
+
+  for step in steps:
+      cy = step["y"]
+      x0 = 0.5 - card_w / 2
+      y0 = cy - card_h / 2
+
+      # Shadow
+      ax.add_patch(mpatches.FancyBboxPatch(
+          (x0 + 0.007, y0 - 0.007), card_w, card_h,
+          boxstyle="round,pad=0.014", facecolor="#000000",
+          edgecolor="none", alpha=0.35, zorder=2))
+
+      # Card
+      ax.add_patch(mpatches.FancyBboxPatch(
+          (x0, y0), card_w, card_h,
+          boxstyle="round,pad=0.014", facecolor="#1E293B",
+          edgecolor=step["edge"], linewidth=1.8, zorder=3))
+
+      # Icon circle
+      icon_x = x0 + 0.056
+      ax.add_patch(plt.Circle(
+          (icon_x, cy), icon_r,
+          facecolor=step["edge"], zorder=4))
+
+      ax.text(icon_x, cy, step["icon"],
+          ha="center", va="center", fontsize=9, fontweight="bold",
+          color="#F8FAFC", fontfamily="monospace", zorder=5)
+
+      # Title
+      ax.text(x0 + 0.115, cy + 0.034, step["title"],
+          ha="left", va="center", fontsize=12, fontweight="bold",
+          color=step["color"], fontfamily="sans-serif", zorder=5)
+
+      # Plain English
+      ax.text(x0 + 0.115, cy + 0.006, step["idea"],
+          ha="left", va="center", fontsize=9, color="#CBD5E1",
+          fontfamily="sans-serif", zorder=5)
+
+      # Divider
+      ax.plot(
+          [x0 + 0.115, x0 + card_w - 0.018],
+          [cy - 0.018, cy - 0.018],
+          color="#2D3748", lw=0.8, zorder=4)
+
+      # Math
+      ax.text(x0 + 0.115, cy - 0.036, step["math"],
+          ha="left", va="center", fontsize=9.5,
+          color="#64748B", fontfamily="monospace", zorder=5)
+
+  # ── Vertical arrows ───────────────────────────────────────────────
+  for i in range(len(steps) - 1):
+      y_start = steps[i]["y"] - card_h / 2 - gap
+      y_end = steps[i + 1]["y"] + card_h / 2 + gap
+
+      ax.annotate("", xy=(0.5, y_end), xytext=(0.5, y_start),
+          arrowprops=dict(arrowstyle="-|>", color="#475569",
+                          lw=1.8, mutation_scale=16), zorder=3)
+
+  # ── Classifier annotation ──────────────────────────────────────────
+  ax.text(0.13, steps[0]["y"],
+      "C1\nC2\n...\nCn",
+      ha="center", va="center", fontsize=9,
+      color="#38BDF8", fontfamily="monospace", zorder=5)
+
+  # ── Prediction annotation ──────────────────────────────────────────
+  ax.text(0.13, steps[2]["y"],
+      "0  1  0\n1  1  0\n0  0  1",
+      ha="center", va="center", fontsize=8,
+      color="#EC4899", fontfamily="monospace", zorder=5)
+
+  # ── Voting annotation ──────────────────────────────────────────────
+  ax.text(0.13, steps[3]["y"],
+      "0 = 2\n1 = 1",
+      ha="center", va="center", fontsize=9,
+      color="#F59E0B", fontfamily="monospace", zorder=5)
+
+  # ── Final prediction annotation ────────────────────────────────────
+  ax.text(0.13, steps[4]["y"],
+      "WINNER\nCLASS 0",
+      ha="center", va="center", fontsize=8,
+      fontweight="bold", color="#FB923C",
+      fontfamily="monospace", zorder=5)
+
+  # ── Voting loop arc ────────────────────────────────────────────────
+  arc_x = 0.87
+  s_start = steps[3]["y"]
+  s_end = steps[2]["y"]
+
+  verts = [
+      (arc_x, s_start),
+      (arc_x + 0.08, (s_start + s_end) / 2),
+      (arc_x, s_end)
+  ]
+
+  codes = [Path.MOVETO, Path.CURVE3, Path.CURVE3]
+
+  ax.add_patch(mpatches.PathPatch(
+      Path(verts, codes), facecolor="none",
+      edgecolor="#F59E0B", linewidth=2,
+      linestyle=(0, (5, 4)), zorder=3))
+
+  ax.text(arc_x + 0.07, (s_start + s_end) / 2,
+      "Vote\ncounting",
+      ha="left", va="center", fontsize=8.5,
+      fontweight="bold", color="#F59E0B",
+      fontfamily="sans-serif", zorder=5)
+
+  # ── Final output arrow ─────────────────────────────────────────────
+  ax.annotate("", xy=(0.5, 0.008),
+      xytext=(0.5, steps[4]["y"] - card_h / 2 - 0.01),
+      arrowprops=dict(arrowstyle="-|>", color="#10B981",
+                      lw=1.8, mutation_scale=15), zorder=3)
+
+  ax.text(0.5, -0.015, "FINAL CLASS PREDICTION",
+      ha="center", va="center", fontsize=9, fontweight="bold",
+      color="#10B981", fontfamily="monospace", zorder=5)
+
+  # ── Convergence note ───────────────────────────────────────────────
+  status = (
+      "Voting Classifier is ready for prediction"
+      if fitted else
+      "Train the classifiers using model.fit(X, y)"
+  )
+
+  color = "#10B981" if fitted else "#F59E0B"
+  edge = "#059669" if fitted else "#B45309"
+  bg = "#052e16" if fitted else "#1c1008"
+
+  ax.add_patch(mpatches.FancyBboxPatch(
+      (0.08, 0.022), 0.84, 0.052,
+      boxstyle="round,pad=0.010", facecolor=bg,
+      edgecolor=edge, linewidth=1.2, zorder=2))
+
+  ax.text(0.5, 0.048, status,
+      ha="center", va="center", fontsize=10,
+      color=color, fontfamily="monospace", zorder=3)
+
+  plt.tight_layout()
+  plt.show()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#unsupervised learning algortihms 
+
+def learn_about_KMeans():
+
+  # ── Learn About K-Means ───────────────────────────────────────────
+  print("K-Means is an unsupervised machine learning algorithm used for clustering tasks. It divides a dataset into a predefined number of groups called clusters. Each cluster is represented by a centroid, which is the mean feature vector of all samples belonging to that cluster. The algorithm repeatedly assigns samples to their closest centroids and updates the centroids until the clusters become stable.")
+  print("\nKey Concepts:")
+  print("1. Unsupervised Learning: K-Means discovers patterns and groups in data without requiring predefined labels.")
+  print("2. Centroids: Each cluster is represented by a centroid calculated as the mean of all samples assigned to that cluster.")
+  print("3. Cluster Assignment: Each sample is assigned to the cluster whose centroid has the smallest Euclidean distance.")
+  print("4. Centroid Update: After assigning samples, the algorithm recalculates each centroid using the mean of its assigned samples.")
+  print("5. Convergence: The algorithm repeats assignment and centroid updates until the centroids stop changing significantly or the maximum number of iterations is reached.")
+  print("6. Number of Clusters: The n_clusters parameter determines how many groups the algorithm will create.")
+  print("\nApplications:")
+  print("- Customer segmentation based on purchasing behavior.")
+  print("- Image segmentation and image compression.")
+  print("- Document clustering and grouping similar articles.")
+  print("- Pattern recognition and exploratory data analysis.")
+  print("- Grouping products based on similar characteristics.")
+
+  # ── Figure Setup ──────────────────────────────────────────────────
+  fig, ax = plt.subplots(figsize=(10, 13))
+  fig.patch.set_facecolor("#0F172A")
+  ax.set_facecolor("#0F172A")
+  ax.set_xlim(0, 1)
+  ax.set_ylim(0, 1)
+  ax.axis("off")
+
+  # ── Header ────────────────────────────────────────────────────────
+  header = mpatches.FancyBboxPatch(
+      (0.12, 0.905), 0.76, 0.065,
+      boxstyle="round,pad=0.01", facecolor="#1E293B",
+      edgecolor="#38BDF8", linewidth=1.5, zorder=2)
+  ax.add_patch(header)
+
+  ax.text(0.5, 0.938, "LEARNML  |  How K-Means works",
+      ha="center", va="center", fontsize=13, fontweight="bold",
+      color="#F8FAFC", fontfamily="monospace", zorder=3)
+
+  # ── Hyperparameter badges ─────────────────────────────────────────
+  n_clusters = 3
+  max_iters = 100
+  plot_steps = False
+
+  fitted = False
+
+  for i, (label, color) in enumerate([
+      (f"n_clusters = {n_clusters}", "#38BDF8"),
+      (f"max_iters = {max_iters}", "#A855F7"),
+      ("plot_steps = True" if plot_steps else "plot_steps = False", "#10B981"),
+  ]):
+      bx = 0.10 + i * 0.295
+      ax.add_patch(mpatches.FancyBboxPatch(
+          (bx, 0.856), 0.265, 0.038,
+          boxstyle="round,pad=0.010", facecolor="#1E293B",
+          edgecolor=color, linewidth=1.2, zorder=2))
+      ax.text(bx + 0.1325, 0.875, label,
+          ha="center", va="center", fontsize=9.5,
+          color=color, fontfamily="monospace", zorder=3)
+
+  # ── Steps ─────────────────────────────────────────────────────────
+  steps = [
+      {
+          "y": 0.770,
+          "icon": "I",
+          "title": "Initialize Centroids",
+          "idea": "Randomly select K samples from the dataset to serve as the initial cluster centroids.",
+          "math": "Centroids = [C1, C2, ..., CK]",
+          "color": "#38BDF8", "edge": "#0284C7",
+      },
+      {
+          "y": 0.618,
+          "icon": "A",
+          "title": "Assign Samples",
+          "idea": "Calculate the distance between each sample and all centroids. Assign it to the closest cluster.",
+          "math": "Cluster(x) = argmin ||x - Ck||",
+          "color": "#A855F7", "edge": "#7E22CE",
+      },
+      {
+          "y": 0.466,
+          "icon": "U",
+          "title": "Update Centroids",
+          "idea": "Calculate the mean of all samples belonging to each cluster and update its centroid.",
+          "math": "Ck = Mean(samples in cluster k)",
+          "color": "#EC4899", "edge": "#BE185D",
+      },
+      {
+          "y": 0.314,
+          "icon": "C",
+          "title": "Check Convergence",
+          "idea": "Compare old and new centroids. Repeat assignment and updating until they become stable.",
+          "math": "sum(||C_old - C_new||) < 1e-6",
+          "color": "#F59E0B", "edge": "#B45309",
+      },
+      {
+          "y": 0.162,
+          "icon": "L",
+          "title": "Assign Cluster Labels",
+          "idea": "Assign every sample the index of its final cluster and return the resulting labels.",
+          "math": "Labels = [0, 1, 2, ..., K-1]",
+          "color": "#FB923C", "edge": "#C2410C",
+      },
+  ]
+
+  card_w = 0.68
+  card_h = 0.112
+  gap = 0.010
+  icon_r = 0.038
+
+  for step in steps:
+      cy = step["y"]
+      x0 = 0.5 - card_w / 2
+      y0 = cy - card_h / 2
+
+      # Shadow
+      ax.add_patch(mpatches.FancyBboxPatch(
+          (x0 + 0.007, y0 - 0.007), card_w, card_h,
+          boxstyle="round,pad=0.014", facecolor="#000000",
+          edgecolor="none", alpha=0.35, zorder=2))
+
+      # Card
+      ax.add_patch(mpatches.FancyBboxPatch(
+          (x0, y0), card_w, card_h,
+          boxstyle="round,pad=0.014", facecolor="#1E293B",
+          edgecolor=step["edge"], linewidth=1.8, zorder=3))
+
+      # Icon circle
+      icon_x = x0 + 0.056
+      ax.add_patch(plt.Circle(
+          (icon_x, cy), icon_r,
+          facecolor=step["edge"], zorder=4))
+
+      ax.text(icon_x, cy, step["icon"],
+          ha="center", va="center", fontsize=9, fontweight="bold",
+          color="#F8FAFC", fontfamily="monospace", zorder=5)
+
+      # Title
+      ax.text(x0 + 0.115, cy + 0.034, step["title"],
+          ha="left", va="center", fontsize=12, fontweight="bold",
+          color=step["color"], fontfamily="sans-serif", zorder=5)
+
+      # Plain English
+      ax.text(x0 + 0.115, cy + 0.006, step["idea"],
+          ha="left", va="center", fontsize=9, color="#CBD5E1",
+          fontfamily="sans-serif", zorder=5)
+
+      # Divider
+      ax.plot(
+          [x0 + 0.115, x0 + card_w - 0.018],
+          [cy - 0.018, cy - 0.018],
+          color="#2D3748", lw=0.8, zorder=4)
+
+      # Math
+      ax.text(x0 + 0.115, cy - 0.036, step["math"],
+          ha="left", va="center", fontsize=9.5,
+          color="#64748B", fontfamily="monospace", zorder=5)
+
+  # ── Vertical arrows ───────────────────────────────────────────────
+  for i in range(len(steps) - 1):
+      y_start = steps[i]["y"] - card_h / 2 - gap
+      y_end = steps[i + 1]["y"] + card_h / 2 + gap
+
+      ax.annotate("", xy=(0.5, y_end), xytext=(0.5, y_start),
+          arrowprops=dict(arrowstyle="-|>", color="#475569",
+                          lw=1.8, mutation_scale=16), zorder=3)
+
+  # ── Centroid initialization annotation ─────────────────────────────
+  ax.text(0.13, steps[0]["y"],
+      "C1\nC2\nC3",
+      ha="center", va="center", fontsize=9,
+      color="#38BDF8", fontfamily="monospace", zorder=5)
+
+  # ── Cluster assignment annotation ──────────────────────────────────
+  ax.text(0.13, steps[1]["y"],
+      "0  0  1\n1  2  2\n0  1  2",
+      ha="center", va="center", fontsize=8,
+      color="#A855F7", fontfamily="monospace", zorder=5)
+
+  # ── Centroid update annotation ─────────────────────────────────────
+  ax.text(0.13, steps[2]["y"],
+      "C1 = Mean\nC2 = Mean\nC3 = Mean",
+      ha="center", va="center", fontsize=8,
+      color="#EC4899", fontfamily="monospace", zorder=5)
+
+  # ── Convergence annotation ─────────────────────────────────────────
+  ax.text(0.13, steps[3]["y"],
+      "OLD\n  ↓\nNEW",
+      ha="center", va="center", fontsize=9,
+      color="#F59E0B", fontfamily="monospace", zorder=5)
+
+  # ── Final labels annotation ────────────────────────────────────────
+  ax.text(0.13, steps[4]["y"],
+      "0  1  2\n0  1  2",
+      ha="center", va="center", fontsize=9,
+      fontweight="bold", color="#FB923C",
+      fontfamily="monospace", zorder=5)
+
+  # ── Iteration loop arc ─────────────────────────────────────────────
+  arc_x = 0.87
+  s_start = steps[3]["y"]
+  s_end = steps[1]["y"]
+
+  verts = [
+      (arc_x, s_start),
+      (arc_x + 0.08, (s_start + s_end) / 2),
+      (arc_x, s_end)
+  ]
+
+  codes = [Path.MOVETO, Path.CURVE3, Path.CURVE3]
+
+  ax.add_patch(mpatches.PathPatch(
+      Path(verts, codes), facecolor="none",
+      edgecolor="#F59E0B", linewidth=2,
+      linestyle=(0, (5, 4)), zorder=3))
+
+  ax.text(arc_x + 0.07, (s_start + s_end) / 2,
+      "Repeat\nuntil stable",
+      ha="left", va="center", fontsize=8.5,
+      fontweight="bold", color="#F59E0B",
+      fontfamily="sans-serif", zorder=5)
+
+  # ── Final output arrow ─────────────────────────────────────────────
+  ax.annotate("", xy=(0.5, 0.008),
+      xytext=(0.5, steps[4]["y"] - card_h / 2 - 0.01),
+      arrowprops=dict(arrowstyle="-|>", color="#10B981",
+                      lw=1.8, mutation_scale=15), zorder=3)
+
+  ax.text(0.5, -0.015, "FINAL CLUSTER LABELS",
+      ha="center", va="center", fontsize=9, fontweight="bold",
+      color="#10B981", fontfamily="monospace", zorder=5)
+
+  # ── Convergence note ───────────────────────────────────────────────
+  status = (
+      "K-Means clustering is ready"
+      if fitted else
+      "Run model.predict(X) to perform clustering"
+  )
+
+  color = "#10B981" if fitted else "#F59E0B"
+  edge = "#059669" if fitted else "#B45309"
+  bg = "#052e16" if fitted else "#1c1008"
+
+  ax.add_patch(mpatches.FancyBboxPatch(
+      (0.08, 0.022), 0.84, 0.052,
+      boxstyle="round,pad=0.010", facecolor=bg,
+      edgecolor=edge, linewidth=1.2, zorder=2))
+
+  ax.text(0.5, 0.048, status,
+      ha="center", va="center", fontsize=10,
+      color=color, fontfamily="monospace", zorder=3)
+
+  plt.tight_layout()
+  plt.show()

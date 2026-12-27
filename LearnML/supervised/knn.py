@@ -5,7 +5,6 @@ import matplotlib.patches as mpatches
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 import matplotlib.patheffects as pe
 from matplotlib.path import Path
-from collections import Counter
 
 
 class KNN:
@@ -45,6 +44,7 @@ class KNN:
  def predict(self , X):
    predictions = np.array([self._predict_one(x) for x in X])
    return predictions
+
  
 
  def _predict_one(self , x):

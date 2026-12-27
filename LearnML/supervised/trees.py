@@ -617,3 +617,395 @@ class DecisionTree:
     plt.savefig("decision_tree_pipeline.png", dpi=150, bbox_inches="tight",
                 facecolor="#0F172A")
     plt.show()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    #Regression Tree
+
+    class RegressionTree:
+
+     def __init__(self, max_depth=10, min_samples_split=2, min_samples_leaf=1):
+
+        # Maximum depth allowed for the tree
+        self.max_depth = max_depth
+
+        # Minimum number of samples required to split a node
+        self.min_samples_split = min_samples_split
+
+        # Minimum number of samples required in each child node
+        self.min_samples_leaf = min_samples_leaf
+
+        # Root node of the regression tree
+        self.root = None
+
+        # Number of input features
+        self.n_features = None
+
+        # Importance score assigned to each feature
+        self.feature_importances_ = None
+
+
+    def fit(self, X, y):
+
+        # Convert the input data into NumPy arrays
+        self.X = np.asarray(X, dtype=float)
+        self.y = np.asarray(y, dtype=float)
+
+        # Make sure X is a 2D array
+        if self.X.ndim != 2:
+            raise ValueError("X must be a 2D array")
+
+        # Make sure y is a 1D array
+        if self.y.ndim != 1:
+            raise ValueError("y must be a 1D array")
+
+        # Make sure each input sample has a corresponding target value
+        if len(self.X) != len(self.y):
+            raise ValueError("X and y must contain the same number of samples")
+
+        # Get the number of samples and features
+        self.n_samples, self.n_features = self.X.shape
+
+        # Prevent training with an empty dataset
+        if self.n_samples == 0:
+            raise ValueError("Training data cannot be empty")
+
+        # Initialize feature importance scores with zeros
+        self.feature_importances_ = np.zeros(self.n_features)
+
+        # Build the regression tree starting from the root at depth 0
+        self.root = self._build_tree(self.X, self.y, 0)
+
+        # Normalize feature importance scores so they sum to 1
+        if np.sum(self.feature_importances_) > 0:
+            self.feature_importances_ /= np.sum(self.feature_importances_)
+
+        return self
+
+
+    def predict(self, X):
+
+        # Convert input data into a NumPy array
+        X = np.asarray(X, dtype=float)
+
+        # Check that prediction data has the same number of features as training data
+        if X.ndim != 2 or X.shape[1] != self.n_features:
+            raise ValueError("X must have the same number of features used during training")
+
+        # Make sure the tree has been trained
+        if self.root is None:
+            raise ValueError("The tree must be fitted before making predictions")
+
+        # Traverse the tree for each sample to obtain its predicted value
+        predictions = [self._traverse_tree(sample, self.root) for sample in X]
+
+        return np.array(predictions)
+
+
+#helper functions
+
+
+    def _build_tree(self, X, y, depth):
+
+        # Get the number of samples in the current node
+        n_samples = len(y)
+
+        # Stop splitting when any stopping condition is reached
+        if (
+            depth >= self.max_depth
+            or n_samples < self.min_samples_split
+            or len(np.unique(y)) == 1
+        ):
+
+            # Create a leaf node that predicts the mean target value
+            return self._create_leaf(y)
+
+        # Find the feature and threshold that produce the best split
+        best_split = self._best_split(X, y)
+
+        # Stop if no split can reduce the prediction error
+        if best_split["gain"] <= 0:
+            return self._create_leaf(y)
+
+        # Divide samples according to the selected feature and threshold
+        left_indices = X[:, best_split["feature_idx"]] <= best_split["threshold"]
+        right_indices = ~left_indices
+
+        # Recursively build the left subtree
+        left_child = self._build_tree(
+            X[left_indices],
+            y[left_indices],
+            depth + 1
+        )
+
+        # Recursively build the right subtree
+        right_child = self._build_tree(
+            X[right_indices],
+            y[right_indices],
+            depth + 1
+        )
+
+        # Add the weighted information gain to the selected feature's importance
+        self.feature_importances_[best_split["feature_idx"]] += (
+            best_split["gain"] * n_samples
+        )
+
+        # Return the current decision node and its two child nodes
+        return {
+            "feature_idx": best_split["feature_idx"],
+            "threshold": best_split["threshold"],
+            "left": left_child,
+            "right": right_child,
+            "value": None
+        }
+
+
+    def _best_split(self, X, y):
+
+        # Store the best split found so far
+        best_split = {
+            "feature_idx": None,
+            "threshold": None,
+            "gain": -1
+        }
+
+        # Calculate the prediction error before splitting the current node
+        parent_mse = self._mean_squared_error(y)
+
+        # Get the number of samples in the current node
+        n_samples = len(y)
+
+        # Test every feature to find the best splitting feature
+        for feature_idx in range(self.n_features):
+
+            # Get the unique values of the current feature
+            feature_values = np.unique(X[:, feature_idx])
+
+            # Calculate candidate thresholds between consecutive feature values
+            thresholds = (
+                feature_values[:-1] + feature_values[1:]
+            ) / 2
+
+            # Evaluate every possible threshold
+            for threshold in thresholds:
+
+                # Separate samples into left and right groups
+                left_indices = X[:, feature_idx] <= threshold
+                right_indices = ~left_indices
+
+                # Get the target values belonging to each group
+                y_left = y[left_indices]
+                y_right = y[right_indices]
+
+                # Skip splits that produce child nodes with too few samples
+                if (
+                    len(y_left) < self.min_samples_leaf
+                    or len(y_right) < self.min_samples_leaf
+                ):
+                    continue
+
+                # Calculate the weighted MSE of the two child nodes
+                child_mse = (
+                    (len(y_left) / n_samples) * self._mean_squared_error(y_left)
+                    +
+                    (len(y_right) / n_samples) * self._mean_squared_error(y_right)
+                )
+
+                # Calculate the reduction in error caused by this split
+                gain = parent_mse - child_mse
+
+                # Update the best split if this split produces a larger gain
+                if gain > best_split["gain"]:
+
+                    best_split = {
+                        "feature_idx": feature_idx,
+                        "threshold": threshold,
+                        "gain": gain
+                    }
+
+        return best_split
+
+
+    def _mean_squared_error(self, y):
+
+        # Calculate the mean squared difference between target values and their mean
+        return np.mean((y - np.mean(y)) ** 2)
+
+
+    def _create_leaf(self, y):
+
+        # Create a leaf node that predicts the average target value of its samples
+        return {
+            "value": np.mean(y),
+            "feature_idx": None,
+            "threshold": None,
+            "left": None,
+            "right": None
+        }
+
+
+    def _traverse_tree(self, sample, node):
+
+        # If the current node is a leaf, return its predicted value
+        if node["value"] is not None:
+            return node["value"]
+
+        # Move to the left child if the feature value satisfies the condition
+        if sample[node["feature_idx"]] <= node["threshold"]:
+
+            return self._traverse_tree(sample, node["left"])
+
+        # Otherwise, move to the right child
+        return self._traverse_tree(sample, node["right"])
+
+
+    def plot_tree(self):
+
+        # Make sure the tree has been trained before plotting
+        if self.root is None:
+            raise ValueError("The tree must be fitted before plotting")
+
+        # Create the figure used to visualize the tree structure
+        fig, ax = plt.subplots(figsize=(14, 8))
+
+        # Set the plotting boundaries and hide the axes
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+        ax.axis("off")
+
+        def get_depth(node):
+
+            # A leaf node represents the end of a branch
+            if node["value"] is not None:
+                return 1
+
+            # Calculate the maximum depth of the left and right subtrees
+            return 1 + max(
+                get_depth(node["left"]),
+                get_depth(node["right"])
+            )
+
+        # Get the total depth of the trained tree
+        tree_depth = get_depth(self.root)
+
+        def draw_node(node, x, y, width, level):
+
+            # Check whether the current node is a leaf or a decision node
+            if node["value"] is not None:
+
+                # Display the predicted value inside a leaf node
+                text = f"Predict\n{node['value']:.3f}"
+
+                color = "#10B981"
+                edge = "#059669"
+
+            else:
+
+                # Display the feature and threshold used for the decision
+                text = (
+                    f"Feature {node['feature_idx']}\n"
+                    f"<= {node['threshold']:.3f}"
+                )
+
+                color = "#38BDF8"
+                edge = "#0284C7"
+
+            # Create a rounded box representing the current node
+            box = mpatches.FancyBboxPatch(
+                (x - 0.055, y - 0.035),
+                0.11,
+                0.07,
+                boxstyle="round,pad=0.012",
+                facecolor="#1E293B",
+                edgecolor=edge,
+                linewidth=1.8
+            )
+
+            ax.add_patch(box)
+
+            # Add the node's information inside its box
+            ax.text(
+                x, y, text,
+                ha="center",
+                va="center",
+                fontsize=9,
+                color=color,
+                fontweight="bold"
+            )
+
+            # Only decision nodes have child nodes
+            if node["value"] is None:
+
+                # Calculate the vertical and horizontal positions of the children
+                child_y = y - 1 / (tree_depth + 1)
+                child_width = width / 2
+
+                # Calculate the horizontal positions of the left and right children
+                left_x = x - child_width / 2
+                right_x = x + child_width / 2
+
+                # Draw a connection from the current node to the left child
+                ax.plot(
+                    [x, left_x],
+                    [y - 0.035, child_y + 0.035],
+                    color="#64748B",
+                    linewidth=1.5
+                )
+
+                # Draw a connection from the current node to the right child
+                ax.plot(
+                    [x, right_x],
+                    [y - 0.035, child_y + 0.035],
+                    color="#64748B",
+                    linewidth=1.5
+                )
+
+                # Recursively draw the left subtree
+                draw_node(
+                    node["left"],
+                    left_x,
+                    child_y,
+                    child_width,
+                    level + 1
+                )
+
+                # Recursively draw the right subtree
+                draw_node(
+                    node["right"],
+                    right_x,
+                    child_y,
+                    child_width,
+                    level + 1
+                )
+
+        # Start drawing the tree from the root node
+        draw_node(self.root, 0.5, 0.9, 0.8, 0)
+
+        # Add the title to the visualization
+        plt.title(
+            "LEARNML | Regression Tree",
+            fontsize=16,
+            fontweight="bold"
+        )
+
+        plt.show()
