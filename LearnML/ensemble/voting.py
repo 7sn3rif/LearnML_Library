@@ -19,28 +19,26 @@ class VotingClassifier:
     def fit(self, X, y, plot= True):
         self.classes_= np.unique(y) #extract unique labels from y
         for classifier in self.classifiers:
-            classifier.fit(X,y)
+            classifier.fit(X,y,plot=False)
 
         if plot:
             self.show_training_plot()    
 
     def predict(self, X):
-         predictions = [] #to store predictions from each classifier
-         for classifier in self.classifiers:
-             predictions.append(classifier.predict(X))
-         
-         final_predictions = []
-         for sample in predictions:
-          votes = Counter()
-    
-          for i, prediction in enumerate(sample):
-    
-              weight = self.weights[i] if self.weights else 1
-              votes[prediction] += weight
-    
-          final_predictions.append(votes.most_common(1)[0][0]) #extract the winner class label with the highest votes
-          return np.array(final_predictions)    
-    
+        predictions = [np.asarray(clf.predict(X)) for clf in self.classifiers]
+        weights = self.weights if self.weights is not None else [1] * len(self.classifiers)
+
+        if len(weights) != len(self.classifiers):
+            raise ValueError("weights must have the same length as classifiers")
+
+        final_predictions = []
+        for sample_preds in zip(*predictions):
+            votes = Counter()
+            for clf_idx, pred in enumerate(sample_preds):
+                votes[pred] += weights[clf_idx]
+            final_predictions.append(votes.most_common(1)[0][0])
+
+        return np.array(final_predictions)
 
     def show_training_plot(self):
        

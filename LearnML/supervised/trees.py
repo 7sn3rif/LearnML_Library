@@ -642,9 +642,9 @@ class DecisionTree:
 
     #Regression Tree
 
-    class RegressionTree:
+class RegressionTree:
 
-     def __init__(self, max_depth=10, min_samples_split=2, min_samples_leaf=1):
+    def __init__(self, max_depth=10, min_samples_split=2, min_samples_leaf=1):
 
         # Maximum depth allowed for the tree
         self.max_depth = max_depth
@@ -664,8 +664,11 @@ class DecisionTree:
         # Importance score assigned to each feature
         self.feature_importances_ = None
 
+        # Store information about every accepted split
+        self.training_history = []
 
-    def fit(self, X, y):
+
+    def fit(self, X, y, plot=True):
 
         # Convert the input data into NumPy arrays
         self.X = np.asarray(X, dtype=float)
@@ -693,12 +696,19 @@ class DecisionTree:
         # Initialize feature importance scores with zeros
         self.feature_importances_ = np.zeros(self.n_features)
 
+        # Reset training history
+        self.training_history = []
+
         # Build the regression tree starting from the root at depth 0
         self.root = self._build_tree(self.X, self.y, 0)
 
         # Normalize feature importance scores so they sum to 1
         if np.sum(self.feature_importances_) > 0:
             self.feature_importances_ /= np.sum(self.feature_importances_)
+
+        # Display the training process
+        if plot:
+            self.show_training_plot()
 
         return self
 
@@ -750,6 +760,26 @@ class DecisionTree:
         # Divide samples according to the selected feature and threshold
         left_indices = X[:, best_split["feature_idx"]] <= best_split["threshold"]
         right_indices = ~left_indices
+
+        # Calculate the MSE after splitting the current node
+        child_mse = (
+            (np.sum(left_indices) / n_samples) *
+            self._mean_squared_error(y[left_indices])
+            +
+            (np.sum(right_indices) / n_samples) *
+            self._mean_squared_error(y[right_indices])
+        )
+
+        # Store information about the current split
+        self.training_history.append({
+            "depth": depth,
+            "samples": n_samples,
+            "feature": best_split["feature_idx"],
+            "threshold": best_split["threshold"],
+            "mse_before": self._mean_squared_error(y),
+            "mse_after": child_mse,
+            "gain": best_split["gain"]
+        })
 
         # Recursively build the left subtree
         left_child = self._build_tree(
@@ -879,41 +909,200 @@ class DecisionTree:
         return self._traverse_tree(sample, node["right"])
 
 
-    def plot_tree(self):
+# visualization functions
 
-        # Make sure the tree has been trained before plotting
+ 
+    def show_training_plot(self):
+     # Graphical representation of the Regression Tree model training
+     fig, ax = plt.subplots(figsize=(9, 11))
+     fig.patch.set_facecolor("#0F172A")
+     ax.set_facecolor("#0F172A")
+     ax.set_xlim(0, 1)
+     ax.set_ylim(0, 1)
+     ax.axis("off")
+ 
+     # ── Header ──────────────────────────────────────────────────────────
+     header = FancyBboxPatch((0.12, 0.905), 0.76, 0.065,
+         boxstyle="round,pad=0.01", facecolor="#1E293B",
+         edgecolor="#38BDF8", linewidth=1.5, zorder=2)
+     ax.add_patch(header)
+     ax.text(0.5, 0.938, "LEARNML  |  Regression Tree Pipeline",
+         ha="center", va="center", fontsize=13, fontweight="bold",
+         color="#F8FAFC", fontfamily="monospace", zorder=3)
+ 
+     # ── Step definitions ─────────────────────────────────────────────────
+     steps = [
+         {"y": 0.775, "title": "1. Check Stopping Criteria",
+          "sub": "depth >= max_depth  |  n_samples < min_samples_split",
+          "color": "#38BDF8", "edge": "#0284C7"},
+ 
+         {"y": 0.615, "title": "2. Evaluate Split Candidates",
+          "sub": "Iterate features & calculate candidate thresholds",
+          "color": "#A855F7", "edge": "#7E22CE"},
+ 
+         {"y": 0.455, "title": "3. Calculate MSE & Information Gain",
+          "sub": "Gain = MSE(parent) − Weighted MSE(children)",
+          "color": "#EC4899", "edge": "#BE185D"},
+ 
+         {"y": 0.295, "title": "4. Split Data & Recurse",
+          "sub": "left_child = _build_tree(X_left, y_left, depth + 1)",
+          "color": "#F59E0B", "edge": "#B45309"},
+ 
+         {"y": 0.115, "title": "5. Create Leaf Node",
+          "sub": "Predict mean target value: value = mean(y)",
+          "color": "#10B981", "edge": "#059669"},
+     ]
+ 
+     card_w, card_h = 0.60, 0.095
+ 
+     for step in steps:
+         cy = step["y"]
+         x0 = 0.5 - card_w / 2
+         y0 = cy - card_h / 2
+ 
+         # Card shadow
+         shadow = FancyBboxPatch((x0 + 0.006, y0 - 0.006), card_w, card_h,
+             boxstyle="round,pad=0.012", facecolor="#000000",
+             edgecolor="none", alpha=0.4, zorder=2)
+         ax.add_patch(shadow)
+ 
+         # Card body
+         card = FancyBboxPatch((x0, y0), card_w, card_h,
+             boxstyle="round,pad=0.012", facecolor="#1E293B",
+             edgecolor=step["edge"], linewidth=2, zorder=3)
+         ax.add_patch(card)
+ 
+         # Colored left accent bar
+         accent = FancyBboxPatch((x0, y0), 0.012, card_h,
+             boxstyle="round,pad=0.0", facecolor=step["color"],
+             edgecolor="none", zorder=4)
+         ax.add_patch(accent)
+ 
+         # Title
+         ax.text(0.5, cy + 0.018, step["title"],
+             ha="center", va="center", fontsize=11.5, fontweight="bold",
+             color=step["color"], fontfamily="sans-serif", zorder=5)
+ 
+         # Formula / subtitle
+         ax.text(0.5, cy - 0.022, step["sub"],
+             ha="center", va="center", fontsize=9.5,
+             color="#94A3B8", fontfamily="monospace", zorder=5)
+ 
+     # ── Vertical arrows ──────────────────────────────────────────────────
+     gap = 0.012
+     arrow_pairs = [
+         (steps[i]["y"] - card_h / 2 - gap, steps[i+1]["y"] + card_h / 2 + gap)
+         for i in range(len(steps) - 1)
+     ]
+ 
+     for y_start, y_end in arrow_pairs:
+         ax.annotate("", xy=(0.5, y_end), xytext=(0.5, y_start),
+             arrowprops=dict(arrowstyle="-|>", color="#64748B",
+                             lw=1.8, mutation_scale=16),
+             zorder=3)
+ 
+     # ── Recursive loop arc (Step 4 → Step 1) ────────────────────────────
+ 
+     # Dashed curved path via bezier control points
+     loop_x = [0.81, 0.96, 0.81]
+     loop_y = [steps[3]["y"], 0.535, steps[0]["y"]]
+ 
+     verts = [
+         (loop_x[0], loop_y[0]),
+         (loop_x[1], loop_y[1]),
+         (loop_x[2], loop_y[2]),
+     ]
+     codes = [Path.MOVETO, Path.CURVE3, Path.CURVE3]
+     path = Path(verts, codes)
+     patch = mpatches.PathPatch(path, facecolor="none",
+         edgecolor="#F59E0B", linewidth=2,
+         linestyle=(0, (5, 4)), zorder=3)
+     ax.add_patch(patch)
+ 
+     # Arrowhead at end of arc
+     ax.annotate("", xy=(0.812, steps[0]["y"]), xytext=(0.83, steps[0]["y"] + 0.03),
+         arrowprops=dict(arrowstyle="-|>", color="#F59E0B",
+                         lw=1.5, mutation_scale=14), zorder=4)
+ 
+     # Loop label
+     ax.text(0.965, 0.535, "Recursive\nLoop",
+         ha="left", va="center", fontsize=9.5, fontweight="bold",
+         color="#F59E0B", fontfamily="monospace", zorder=5)
+     ax.text(0.965, 0.495, "until leaf\nnode hit",
+         ha="left", va="center", fontsize=8.5,
+         color="#64748B", fontfamily="monospace", zorder=5)
+ 
+     plt.tight_layout()
+     plt.savefig("regression_tree_pipeline.png", dpi=150, bbox_inches="tight",
+                 facecolor="#0F172A")
+     plt.show()
+
+
+    def visualize(self):
+
         if self.root is None:
             raise ValueError("The tree must be fitted before plotting")
 
-        # Create the figure used to visualize the tree structure
-        fig, ax = plt.subplots(figsize=(14, 8))
-
-        # Set the plotting boundaries and hide the axes
-        ax.set_xlim(0, 1)
-        ax.set_ylim(0, 1)
-        ax.axis("off")
-
+        # Calculate the maximum depth of the tree
         def get_depth(node):
 
-            # A leaf node represents the end of a branch
             if node["value"] is not None:
-                return 1
+                return 0
 
-            # Calculate the maximum depth of the left and right subtrees
             return 1 + max(
                 get_depth(node["left"]),
                 get_depth(node["right"])
             )
 
-        # Get the total depth of the trained tree
         tree_depth = get_depth(self.root)
 
-        def draw_node(node, x, y, width, level):
+        # Calculate the number of leaf nodes
+        def count_leaves(node):
 
-            # Check whether the current node is a leaf or a decision node
+            if node["value"] is not None:
+                return 1
+
+            return (
+                count_leaves(node["left"])
+                + count_leaves(node["right"])
+            )
+
+        n_leaves = count_leaves(self.root)
+
+        fig, ax = plt.subplots(
+            figsize=(max(12, n_leaves * 1.5), 8)
+        )
+
+        fig.patch.set_facecolor("#0F172A")
+        ax.set_facecolor("#0F172A")
+
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+        ax.axis("off")
+
+        # Calculate the vertical distance between tree levels
+        vertical_gap = 0.8 / max(tree_depth, 1)
+
+        # Assign horizontal positions to leaf nodes
+        leaf_positions = np.linspace(
+            0.05,
+            0.95,
+            n_leaves
+        )
+
+        position_index = [0]
+
+        def draw_node(node, x_start, x_end, level):
+
+            # Calculate the vertical position of the current node
+            y = 0.92 - level * vertical_gap
+
             if node["value"] is not None:
 
-                # Display the predicted value inside a leaf node
+                # Position the leaf node
+                x = leaf_positions[position_index[0]]
+                position_index[0] += 1
+
                 text = f"Predict\n{node['value']:.3f}"
 
                 color = "#10B981"
@@ -921,7 +1110,23 @@ class DecisionTree:
 
             else:
 
-                # Display the feature and threshold used for the decision
+                # Position the decision node between its two subtrees
+                left_x = draw_node(
+                    node["left"],
+                    x_start,
+                    (x_start + x_end) / 2,
+                    level + 1
+                )
+
+                right_x = draw_node(
+                    node["right"],
+                    (x_start + x_end) / 2,
+                    x_end,
+                    level + 1
+                )
+
+                x = (left_x + right_x) / 2
+
                 text = (
                     f"Feature {node['feature_idx']}\n"
                     f"<= {node['threshold']:.3f}"
@@ -930,7 +1135,24 @@ class DecisionTree:
                 color = "#38BDF8"
                 edge = "#0284C7"
 
-            # Create a rounded box representing the current node
+                # Connect the decision node to its children
+                child_y = y - vertical_gap
+
+                ax.plot(
+                    [x, left_x],
+                    [y - 0.035, child_y + 0.035],
+                    color="#64748B",
+                    linewidth=1.5
+                )
+
+                ax.plot(
+                    [x, right_x],
+                    [y - 0.035, child_y + 0.035],
+                    color="#64748B",
+                    linewidth=1.5
+                )
+
+            # Create the node box
             box = mpatches.FancyBboxPatch(
                 (x - 0.055, y - 0.035),
                 0.11,
@@ -943,7 +1165,7 @@ class DecisionTree:
 
             ax.add_patch(box)
 
-            # Add the node's information inside its box
+            # Display node information
             ax.text(
                 x, y, text,
                 ha="center",
@@ -953,59 +1175,18 @@ class DecisionTree:
                 fontweight="bold"
             )
 
-            # Only decision nodes have child nodes
-            if node["value"] is None:
+            return x
 
-                # Calculate the vertical and horizontal positions of the children
-                child_y = y - 1 / (tree_depth + 1)
-                child_width = width / 2
+        # Start drawing from the root node
+        draw_node(self.root, 0, 1, 0)
 
-                # Calculate the horizontal positions of the left and right children
-                left_x = x - child_width / 2
-                right_x = x + child_width / 2
-
-                # Draw a connection from the current node to the left child
-                ax.plot(
-                    [x, left_x],
-                    [y - 0.035, child_y + 0.035],
-                    color="#64748B",
-                    linewidth=1.5
-                )
-
-                # Draw a connection from the current node to the right child
-                ax.plot(
-                    [x, right_x],
-                    [y - 0.035, child_y + 0.035],
-                    color="#64748B",
-                    linewidth=1.5
-                )
-
-                # Recursively draw the left subtree
-                draw_node(
-                    node["left"],
-                    left_x,
-                    child_y,
-                    child_width,
-                    level + 1
-                )
-
-                # Recursively draw the right subtree
-                draw_node(
-                    node["right"],
-                    right_x,
-                    child_y,
-                    child_width,
-                    level + 1
-                )
-
-        # Start drawing the tree from the root node
-        draw_node(self.root, 0.5, 0.9, 0.8, 0)
-
-        # Add the title to the visualization
         plt.title(
             "LEARNML | Regression Tree",
             fontsize=16,
-            fontweight="bold"
+            fontweight="bold",
+            color="white",
+            pad=20
         )
 
+        plt.tight_layout()
         plt.show()

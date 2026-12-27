@@ -5,6 +5,380 @@ import matplotlib.patheffects as pe
 from matplotlib.path import Path
 
 
+#LearnML
+def what_is_LearnML():
+
+    # ── What is LEARNML? ──────────────────────────────────────────────
+    print(
+        "LEARNML is a personal Machine Learning library developed to explore, understand, "
+        "and implement Machine Learning concepts from the ground up. "
+        "Its main objective is not simply to use existing Machine Learning libraries, "
+        "but to understand what happens behind the scenes. "
+        "By implementing algorithms using Python and NumPy, LEARNML explores the "
+        "mathematical foundations, internal operations, and learning processes "
+        "behind Machine Learning models."
+    )
+
+    print("\nKey Features:")
+    print(
+        "1. From-Scratch Implementations: Build Machine Learning algorithms and "
+        "components using Python and NumPy, without relying entirely on ready-made implementations."
+    )
+    print(
+        "2. Mathematical Understanding: Explore the mathematical foundations behind "
+        "training, optimization, prediction, and model evaluation."
+    )
+    print(
+        "3. Educational Visualizations: Visualize algorithm workflows, mathematical "
+        "operations, model architectures, and internal learning processes."
+    )
+    print(
+        "4. Practical Experiments: Test implementations using real-world and "
+        "synthetic datasets to understand how algorithms behave."
+    )
+    print(
+        "5. Continuous Development: Expand the library with new algorithms, "
+        "improvements, optimization techniques, and educational materials."
+    )
+
+    print("\nTechnologies:")
+    print("- Python: Main programming language.")
+    print("- NumPy: Mathematical operations and numerical computing.")
+    print("- Matplotlib: Educational and data visualizations.")
+    print("- Jupyter Notebook: Interactive experimentation.")
+
+    print("\nProject Goals:")
+    print("- Build a collection of reusable Machine Learning components.")
+    print("- Understand the mathematics behind Machine Learning algorithms.")
+    print("- Develop educational visualizations for complex concepts.")
+    print("- Explore optimization techniques and Neural Network architectures.")
+    print("- Bridge the gap between theoretical understanding and practical implementation.")
+
+    print("\nPhilosophy:")
+    print("Understand the mathematics. Implement the concepts. Visualize the process.")
+
+    # ── Figure Setup ─────────────────────────────────────────────────
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(16, 10),
+        gridspec_kw={'width_ratios': [1, 1]}
+    )
+
+    fig.patch.set_facecolor("#0F172A")
+
+    for ax in (ax1, ax2):
+        ax.set_facecolor("#0F172A")
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+        ax.axis("off")
+
+    # ==================================================================
+    # LEFT PANEL: LEARNML DEVELOPMENT PHILOSOPHY
+    # ==================================================================
+
+    # ── Header ────────────────────────────────────────────────────────
+    header1 = mpatches.FancyBboxPatch(
+        (0.06, 0.90), 0.88, 0.07,
+        boxstyle="round,pad=0.01",
+        facecolor="#1E293B",
+        edgecolor="#38BDF8",
+        linewidth=1.5
+    )
+    ax1.add_patch(header1)
+
+    ax1.text(
+        0.5, 0.935, "LEARNML | Development Philosophy",
+        ha="center", va="center",
+        fontsize=12, fontweight="bold",
+        color="#F8FAFC", fontfamily="monospace"
+    )
+
+    # ── Development Steps ─────────────────────────────────────────────
+    stages = [
+        {
+            "y": 0.77,
+            "number": "01",
+            "title": "Understand the Mathematics",
+            "description": "Study the mathematical foundations behind algorithms.",
+            "example": "Equations | Statistics | Linear Algebra",
+            "color": "#38BDF8"
+        },
+        {
+            "y": 0.58,
+            "number": "02",
+            "title": "Implement from Scratch",
+            "description": "Translate mathematical concepts into Python implementations.",
+            "example": "Python | NumPy | Algorithms",
+            "color": "#A855F7"
+        },
+        {
+            "y": 0.39,
+            "number": "03",
+            "title": "Experiment and Test",
+            "description": "Evaluate implementations using different datasets.",
+            "example": "Training | Testing | Evaluation",
+            "color": "#EC4899"
+        },
+        {
+            "y": 0.20,
+            "number": "04",
+            "title": "Visualize and Understand",
+            "description": "Visualize internal operations and learning processes.",
+            "example": "Matplotlib | Graphs | Animations",
+            "color": "#10B981"
+        }
+    ]
+
+    card_w, card_h = 0.84, 0.135
+
+    for stage in stages:
+
+        x0 = 0.08
+        y0 = stage["y"] - card_h / 2
+
+        # Card
+        ax1.add_patch(
+            mpatches.FancyBboxPatch(
+                (x0, y0), card_w, card_h,
+                boxstyle="round,pad=0.012",
+                facecolor="#1E293B",
+                edgecolor=stage["color"],
+                linewidth=1.6
+            )
+        )
+
+        # Number badge
+        ax1.add_patch(
+            plt.Circle(
+                (0.16, stage["y"]),
+                0.038,
+                facecolor=stage["color"],
+                edgecolor="none"
+            )
+        )
+
+        ax1.text(
+            0.16, stage["y"], stage["number"],
+            ha="center", va="center",
+            fontsize=10, fontweight="bold",
+            color="#0F172A"
+        )
+
+        # Stage title
+        ax1.text(
+            0.23, stage["y"] + 0.033,
+            stage["title"],
+            ha="left", va="center",
+            fontsize=10.5, fontweight="bold",
+            color=stage["color"]
+        )
+
+        # Description
+        ax1.text(
+            0.23, stage["y"],
+            stage["description"],
+            ha="left", va="center",
+            fontsize=8.5,
+            color="#CBD5E1"
+        )
+
+        # Technologies / examples
+        ax1.text(
+            0.23, stage["y"] - 0.034,
+            stage["example"],
+            ha="left", va="center",
+            fontsize=8,
+            color="#64748B",
+            fontfamily="monospace"
+        )
+
+    # ── Connecting Arrows ────────────────────────────────────────────
+    for i in range(len(stages) - 1):
+
+        ax1.annotate(
+            "",
+            xy=(0.5, stages[i + 1]["y"] + card_h / 2 + 0.005),
+            xytext=(0.5, stages[i]["y"] - card_h / 2 - 0.005),
+            arrowprops=dict(
+                arrowstyle="-|>",
+                color="#64748B",
+                lw=1.8,
+                mutation_scale=15
+            )
+        )
+
+    # ── Philosophy Footer ─────────────────────────────────────────────
+    ax1.text(
+        0.5, 0.065,
+        "LEARN IT  |  BUILD IT  |  UNDERSTAND IT",
+        ha="center", va="center",
+        fontsize=10, fontweight="bold",
+        color="#38BDF8",
+        fontfamily="monospace"
+    )
+
+    # ==================================================================
+    # RIGHT PANEL: LEARNML COMPONENTS
+    # ==================================================================
+
+    # ── Header ────────────────────────────────────────────────────────
+    header2 = mpatches.FancyBboxPatch(
+        (0.06, 0.90), 0.88, 0.07,
+        boxstyle="round,pad=0.01",
+        facecolor="#1E293B",
+        edgecolor="#A855F7",
+        linewidth=1.5
+    )
+    ax2.add_patch(header2)
+
+    ax2.text(
+        0.5, 0.935, "LEARNML | Library Components",
+        ha="center", va="center",
+        fontsize=12, fontweight="bold",
+        color="#F8FAFC",
+        fontfamily="monospace"
+    )
+
+    # ── Central Library Node ──────────────────────────────────────────
+    ax2.add_patch(
+        mpatches.FancyBboxPatch(
+            (0.30, 0.73), 0.40, 0.095,
+            boxstyle="round,pad=0.015",
+            facecolor="#312E81",
+            edgecolor="#818CF8",
+            linewidth=2
+        )
+    )
+
+    ax2.text(
+        0.5, 0.777,
+        "LEARNML",
+        ha="center", va="center",
+        fontsize=17, fontweight="bold",
+        color="#F8FAFC"
+    )
+
+    ax2.text(
+        0.5, 0.747,
+        "Machine Learning Library",
+        ha="center", va="center",
+        fontsize=8.5,
+        color="#C7D2FE"
+    )
+
+    # ── Component Cards ───────────────────────────────────────────────
+    components = [
+        {
+            "x": 0.27, "y": 0.55,
+            "title": "Algorithms",
+            "description": "Classification\nRegression\nClustering",
+            "color": "#38BDF8"
+        },
+        {
+            "x": 0.73, "y": 0.55,
+            "title": "Mathematics",
+            "description": "Statistics\nOptimization\nLinear Algebra",
+            "color": "#A855F7"
+        },
+        {
+            "x": 0.27, "y": 0.29,
+            "title": "Visualizations",
+            "description": "Training Plots\nDecision Boundaries\nAlgorithm Workflows",
+            "color": "#EC4899"
+        },
+        {
+            "x": 0.73, "y": 0.29,
+            "title": "Experiments",
+            "description": "Datasets\nModel Testing\nEvaluation",
+            "color": "#10B981"
+        }
+    ]
+
+    for comp in components:
+
+        w, h = 0.39, 0.18
+
+        ax2.add_patch(
+            mpatches.FancyBboxPatch(
+                (comp["x"] - w / 2, comp["y"] - h / 2),
+                w, h,
+                boxstyle="round,pad=0.012",
+                facecolor="#1E293B",
+                edgecolor=comp["color"],
+                linewidth=1.5
+            )
+        )
+
+        ax2.text(
+            comp["x"], comp["y"] + 0.045,
+            comp["title"],
+            ha="center", va="center",
+            fontsize=11, fontweight="bold",
+            color=comp["color"]
+        )
+
+        ax2.text(
+            comp["x"], comp["y"] - 0.025,
+            comp["description"],
+            ha="center", va="center",
+            fontsize=8.5,
+            color="#CBD5E1",
+            linespacing=1.5
+        )
+
+        # Connect components to the central library
+        ax2.annotate(
+            "",
+            xy=(comp["x"], comp["y"] + h / 2 + 0.005),
+            xytext=(0.5, 0.73),
+            arrowprops=dict(
+                arrowstyle="-|>",
+                color="#475569",
+                lw=1.5,
+                connectionstyle="arc3,rad=0.0"
+            )
+        )
+
+    # ── Bottom Statement ──────────────────────────────────────────────
+    ax2.add_patch(
+        mpatches.FancyBboxPatch(
+            (0.10, 0.075), 0.80, 0.075,
+            boxstyle="round,pad=0.012",
+            facecolor="#1E293B",
+            edgecolor="#F59E0B",
+            linewidth=1.3
+        )
+    )
+
+    ax2.text(
+        0.5, 0.112,
+        "Theory  +  Implementation  +  Visualization",
+        ha="center", va="center",
+        fontsize=9.5, fontweight="bold",
+        color="#F59E0B"
+    )
+
+    # ── Final Layout ──────────────────────────────────────────────────
+    plt.tight_layout()
+    plt.show()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
